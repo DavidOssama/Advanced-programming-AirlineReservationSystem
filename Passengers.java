@@ -8,15 +8,20 @@ package com.mycompany.passengers;
  *
  * @author Andrew
  */
-public class Passengers {
+import interfaces.Displayable;
+
+
+
+public class Passengers implements Displayable {
+    private int passengerID;
     private String name;
     private String passportID;
-    private String phoneNumber;
+    private String email;
     
     public Passengers(){
         
     }
-    public Passengers(String name,String passportID,String phoneNumber){
+    public Passengers(String name,String passportID,String phoneNumber,int passengerID,String email){
 
         if (name == null || name.length() == 0) {
             throw new IllegalArgumentException("Name cannot be empty!");
@@ -41,19 +46,23 @@ public class Passengers {
             }
         } 
             
-        if(phoneNumber == null || phoneNumber.length()==0){
-            throw new IllegalArgumentException("phoneNumber cannot be empty!");
+        if(passengerID <=0){
+            throw new IllegalArgumentException("phoneNumber cannot be zero or negative!");
+        }
+               
+        if(email == null || email.length()==0){
+            throw new IllegalArgumentException("Email cannot be empty");
         }
         
-        for(int j=0; j < phoneNumber.length(); j++){
-            char p = phoneNumber.charAt(j);
-            if(!Character.isDigit(p) && p != ' '){
-                throw new IllegalArgumentException("Phone Number can only contain digits!");
-            }    
-        }
+        if (!email.contains("@gmail") ) {
+            throw new IllegalArgumentException("Invalid email format");
+        }     
+        
         this.name = name;
         this.passportID = passportID;
-        this.phoneNumber = phoneNumber;
+        this.passengerID = passengerID;
+        this.email=email;
+        
     }
     
     public String getName(){
@@ -62,8 +71,11 @@ public class Passengers {
     public String getPassportID(){
         return passportID;
     }
-    public String getPhoneNumber(){
-        return phoneNumber;
+    public int getPassengerID(){
+        return passengerID;
+    }
+    public String getEmail(){
+        return email;
     }
     
     public void setName(String name) {
@@ -95,18 +107,29 @@ public class Passengers {
         this.passportID = passportID;
     }
 
-    public void setPhoneNumber(String phoneNumber) {
-        if(phoneNumber == null || phoneNumber.length() == 0){
-            throw new IllegalArgumentException("phoneNumber cannot be empty!");
+    public void setPassengerID(int passengerID) {
+        if(passengerID <= 0){
+            throw new IllegalArgumentException("PassengerID cannot be zero or negative!");
+        }
+        this.passengerID=passengerID;
+    }
+    
+    public void setEmail(String email){
+            if(email == null || email.length()==0){
+            throw new IllegalArgumentException("Email cannot be empty");
         }
         
-        for(int j = 0; j < phoneNumber.length(); j++){
-            char p = phoneNumber.charAt(j);
-            if(!Character.isDigit(p) && p != ' '){
-                throw new IllegalArgumentException("Phone Number can only contain digits!");
-            }    
-        }
-        this.phoneNumber = phoneNumber;
+        if (!email.contains("@gmail") ) {
+            throw new IllegalArgumentException("Invalid email format");
+        } 
+        
+    }
+    @Override
+    public void displayInfo(){
+        System.out.println("name is: "+name);
+        System.out.println("PassengerID is: "+passengerID);
+        System.out.println("PassportID is: "+passportID);
+        System.out.println("Email is: "+email);
     }
 }
 

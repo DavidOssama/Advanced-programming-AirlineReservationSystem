@@ -2,13 +2,13 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  */
 
-package com.mycompany.passengers;
+package com.mycompany.advanced_project;
+
 
 /**
  *
  * @author Andrew
  */
-import interfaces.Displayable;
 
 
 

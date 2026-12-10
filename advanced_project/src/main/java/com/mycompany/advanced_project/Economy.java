@@ -17,7 +17,12 @@ public class Economy extends Seat {
      
      }
     
-    
+       public int getNumber(){
+        return seatNumber;
+    }
+    public boolean getisAvailable (){
+        return isAvailable ;
+    }
     public double getPrice(){
         price = super.SeatPrice;
         return price;

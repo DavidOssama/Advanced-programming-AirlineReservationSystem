@@ -6,12 +6,9 @@ package com.mycompany.advanced_project;
 
 /**
  *
-<<<<<<< HEAD
+
  * @author David
-=======
- * @author Andrew
->>>>>>> origin/Andrew
- */
+*/
 public class Advanced_project {
 
     public static void main(String[] args) {
@@ -26,9 +23,9 @@ public class Advanced_project {
         System.out.println(b1.getPrice());
         
         Booking B1 = new Booking("saturday",b1);
-        B1.display();
+        B1.displayInfo();
         Booking B2 = new Booking("thursday",e1);
-        B2.display();
+        B2.displayInfo();
         
         
 

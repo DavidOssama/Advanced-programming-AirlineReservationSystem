@@ -9,5 +9,19 @@ package com.mycompany.advanced_project;
  * @author David
  */
 public class Manager {
+    protected int managerID;
+    protected String name;
+    protected String email;
+    protected Airline airline;
+
+   Manager(int managerID , String name , String email ){
+          this.managerID = managerID ;
+          this.name = name ; 
+          this.email = email;
+            
+   }
+
+
+    
     
 }

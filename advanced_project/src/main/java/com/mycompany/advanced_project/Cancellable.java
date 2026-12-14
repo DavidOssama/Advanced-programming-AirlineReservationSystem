@@ -11,6 +11,6 @@ package com.mycompany.advanced_project;
  */
    
 public interface Cancellable{
-    public void displayInfo();
+    public void cancel();
 
 }

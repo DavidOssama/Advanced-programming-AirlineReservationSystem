@@ -7,9 +7,27 @@
     <packaging>jar</packaging>
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-
         <maven.compiler.release>27</maven.compiler.release>
-
+        <javafx.version>27.0.1.1</javafx.version>
         <exec.mainClass>com.mycompany.advanced_project.Advanced_project</exec.mainClass>
     </properties>
+    <dependencies>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-controls</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+    </dependencies>
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.openjfx</groupId>
+                <artifactId>javafx-maven-plugin</artifactId>
+                <version>0.0.8</version>
+                <configuration>
+                    <mainClass>com.mycompany.advanced_project.ProgramUI</mainClass>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
 </project>

@@ -1,17 +1,20 @@
+ 
 /*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+* Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-
-package com.mycompany.airline;
-import java.util.ArrayList;
-import java.util.List;
-import interfaces.Displayable;
+package com.mycompany.advanced_project;
 
 /**
  *
- * @author Andrew
+ * @author David
  */
-public class Airline implements Displayable {
+import java.util.ArrayList;
+import java.util.List;
+
+
+
+public class Airline implements Display {
     private int airlineID;
     private String name;
     //private List<Flight> flights;

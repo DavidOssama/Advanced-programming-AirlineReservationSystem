@@ -10,4 +10,6 @@ package com.mycompany.advanced_project;
  */
 public interface Display {
     
+    public void displayInfo();
+    
 }

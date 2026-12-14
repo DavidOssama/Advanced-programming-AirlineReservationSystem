@@ -18,7 +18,9 @@ public abstract class Seat {
        this.isAvailable = isAvailable ;
        
    }
-    
+    public abstract int getNumber();
+    public abstract boolean getisAvailable();
     public abstract double getPrice();
+    
     
 }

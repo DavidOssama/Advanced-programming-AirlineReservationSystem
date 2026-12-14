@@ -2,18 +2,14 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  */
 
-package com.mycompany.user;
+package com.mycompany.advanced_project;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- *
- * @author Andrew
- */
-import interfaces.Displayable;
-import interfaces.Cancellable;
 
-public class User implements Displayable {
+
+
+public class User implements Display {
     private int UserID;
     private String name;
     private String email;

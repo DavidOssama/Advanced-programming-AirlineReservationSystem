@@ -12,16 +12,25 @@ public class Manager {
     protected int managerID;
     protected String name;
     protected String email;
+    protected Booking booking ; 
     protected Airline airline;
 
-   Manager(int managerID , String name , String email ){
-          this.managerID = managerID ;
-          this.name = name ; 
-          this.email = email;
-            
-   }
+    Manager(int managerID , String name , String email){
+        this.managerID = managerID ; 
+        this.name = name  ;
+        this.email = email ;
+    
+    }
+    
+    public void cancelBooking(Booking b){
+          b.cancel();        
+    }
+    
+    
 
 
+
+    
     
     
 }

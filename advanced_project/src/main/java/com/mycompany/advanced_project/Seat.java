@@ -4,18 +4,25 @@
  */
 package com.mycompany.advanced_project;
 
-
 public abstract class Seat {
-    protected int seatNumber;
-    protected boolean isAvailable ;
-    protected final double SeatPrice =1000;
-    
-   Seat (int seatNumber ,boolean isAvailable){
-       this.seatNumber = seatNumber;
-       this.isAvailable = isAvailable ;
-       
-   }
-    
+    protected String seatNumber;
+    protected boolean isAvailable = true;
+    protected double price;
+
+    public Seat(String seatNumber, boolean isAvailable) {
+        try {
+            if (seatNumber == null || seatNumber.isBlank()) {
+                throw new IllegalArgumentException("Seat number cannot be null or blank.");
+            }
+            this.seatNumber = seatNumber.trim();
+            this.isAvailable = isAvailable;
+        } catch (IllegalArgumentException e) {
+            System.out.println("Seat constructor error: " + e.getMessage());
+            throw e;
+        }
+    }
+
+    public abstract String getNumber();
+    public abstract boolean getisAvailable();
     public abstract double getPrice();
-    
 }

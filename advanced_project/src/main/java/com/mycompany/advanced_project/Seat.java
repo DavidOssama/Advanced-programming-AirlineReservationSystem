@@ -6,7 +6,7 @@ package com.mycompany.advanced_project;
 
 public abstract class Seat {
     protected String seatNumber;
-    protected boolean isAvailable;
+    protected boolean isAvailable = true;
     protected double price;
 
     public Seat(String seatNumber, boolean isAvailable) {

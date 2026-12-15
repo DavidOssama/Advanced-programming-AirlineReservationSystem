@@ -14,7 +14,7 @@
 
     public class Flights implements Display , Comparable<Flights>{
         private int flightID;
-        private String countryOfArrival;
+        private String country;
         private String destination;
     private String departureTime;
     private String arrivalTime;
@@ -22,7 +22,7 @@
     private boolean isCancellable = false;
     private ArrayList<Seat> seats;
 
-    public Flights(int flightID, String destination, double price, String countryOfArrival, String departureTime, String arrivalTime) {
+    public Flights(int flightID, String destination, double price, String country, String departureTime, String arrivalTime) {
         try {
             if (flightID <= 0) {
                 throw new IllegalArgumentException("Flight ID must be greater than zero!");
@@ -30,7 +30,7 @@
             if (destination == null || destination.trim().isEmpty()) {
                 throw new IllegalArgumentException("Destination cannot be empty!");
             }
-            if (countryOfArrival == null || countryOfArrival.trim().isEmpty()) {
+            if (country == null || country.trim().isEmpty()) {
                 throw new IllegalArgumentException("Country of arrival cannot be empty!");
             }
             if (price <= 0) {
@@ -46,7 +46,7 @@
             this.flightID = flightID;
             this.destination = destination.trim();
             this.price = price;
-            this.countryOfArrival = countryOfArrival.trim();
+            this.country = country.trim();
             this.departureTime = departureTime.trim();
             this.arrivalTime = arrivalTime.trim();
             this.seats = new ArrayList<>();
@@ -122,6 +122,14 @@
         }
     }
 
+        public String getCountry() {
+        try {
+            return country;
+        } catch (Exception e) {
+            System.out.println("Flight getCountry error: " + e.getMessage());
+            return "";
+        }
+    }
     public String getDestination() {
         try {
             return destination;
@@ -139,6 +147,17 @@
             this.destination = destination.trim();
         } catch (IllegalArgumentException e) {
             System.out.println("Flight setDestination error: " + e.getMessage());
+            throw e;
+        }
+    }
+        public void setCountry(String country) {
+        try {
+            if (destination == null || destination.trim().isEmpty()) {
+                throw new IllegalArgumentException("Country cannot be empty!");
+            }
+            this.country = country.trim();
+        } catch (IllegalArgumentException e) {
+            System.out.println("Flight setCountry error: " + e.getMessage());
             throw e;
         }
     }
@@ -171,7 +190,7 @@
 
     public void displayInfo() {
         try {
-            System.out.println("Flight #" + flightID + " | To: " + destination + " (" + countryOfArrival + ")"
+            System.out.println("Flight #" + flightID + " | To: " + destination + " (" + country + ")"
                     + " | Dep: " + departureTime + " | Arr: " + arrivalTime
                     + " | Base Price: " + price + " | Available Seats: " + getAvailableSeats().size());
         } catch (Exception e) {

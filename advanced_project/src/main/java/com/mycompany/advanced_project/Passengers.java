@@ -13,124 +13,92 @@ package com.mycompany.advanced_project;
 
 
 
-public class Passengers implements Display {
-    private int passengerID;
-    private String name;
+public class Passengers extends User {
     private String passportID;
-    private String email;
-    
-    public Passengers(){
-        
-    }
-    public Passengers(String name,String passportID,String phoneNumber,int passengerID,String email){
+    private String phoneNumber;
 
-        if (name == null || name.length() == 0) {
-            throw new IllegalArgumentException("Name cannot be empty!");
-        }
-
-        for (int i = 0; i < name.length(); i++) {
-            char n = name.charAt(i);
-
-            if (!Character.isLetter(n) && n != ' ') {
-                throw new IllegalArgumentException("Name can only contain letters!");
+    public Passengers(int userID, String name, String email, String passportID, String phoneNumber) {
+        super(userID, name, email);
+        try {
+            if (passportID == null || passportID.trim().isEmpty()) {
+                throw new IllegalArgumentException("Passport ID cannot be empty!");
             }
-        }
-
-        if (passportID == null || passportID.length() == 0 ) {
-            throw new IllegalArgumentException("Passport ID cannot be empty!");
-        }
-        
-        for(int k=0; k < passportID.length();k++){
-            char d = passportID.charAt(k); 
-            if(!Character.isLetterOrDigit(d) && d != ' '){
-                throw new IllegalArgumentException("Passport ID can only contain letters and Numbers!");  
+            for (int k = 0; k < passportID.length(); k++) {
+                char d = passportID.charAt(k);
+                if (!Character.isLetterOrDigit(d) && d != ' ') {
+                    throw new IllegalArgumentException("Passport ID can only contain letters and numbers!");
+                }
             }
-        } 
-            
-        if(passengerID <=0){
-            throw new IllegalArgumentException("phoneNumber cannot be zero or negative!");
-        }
-               
-        if(email == null || email.length()==0){
-            throw new IllegalArgumentException("Email cannot be empty");
-        }
-        
-        if (!email.contains("@gmail") ) {
-            throw new IllegalArgumentException("Invalid email format");
-        }     
-        
-        this.name = name;
-        this.passportID = passportID;
-        this.passengerID = passengerID;
-        this.email=email;
-        
-    }
-    
-    public String getName(){
-        return name;
-    }
-    public String getPassportID(){
-        return passportID;
-    }
-    public int getPassengerID(){
-        return passengerID;
-    }
-    public String getEmail(){
-        return email;
-    }
-    
-    public void setName(String name) {
-        if (name == null || name.length() == 0) {
-            throw new IllegalArgumentException("Name cannot be empty!");
-        }
 
-        for (int i = 0; i < name.length(); i++) {
-            char n = name.charAt(i);
-
-            if (!Character.isLetter(n) && n != ' ') {
-                throw new IllegalArgumentException("Name can only contain letters!");
+            if (phoneNumber == null || phoneNumber.trim().isEmpty()) {
+                throw new IllegalArgumentException("Phone number cannot be empty!");
             }
+
+            this.passportID = passportID.trim();
+            this.phoneNumber = phoneNumber.trim();
+        } catch (IllegalArgumentException e) {
+            System.out.println("Passenger constructor error: " + e.getMessage());
+            throw e;
         }
-        this.name = name;
+    }
+
+    public String getPassportID() {
+        try {
+            return passportID;
+        } catch (Exception e) {
+            System.out.println("Passenger getPassportID error: " + e.getMessage());
+            return "";
+        }
     }
 
     public void setPassportID(String passportID) {
-        if (passportID == null || passportID.length() == 0 ) {
-            throw new IllegalArgumentException("Passport ID cannot be empty!");
-        }
-        
-        for(int k = 0; k < passportID.length(); k++){
-            char d = passportID.charAt(k); 
-            if(!Character.isLetterOrDigit(d) && d != ' '){
-                throw new IllegalArgumentException("Passport ID can only contain letters and Numbers!");  
+        try {
+            if (passportID == null || passportID.trim().isEmpty()) {
+                throw new IllegalArgumentException("Passport ID cannot be empty!");
             }
-        } 
-        this.passportID = passportID;
+            for (int k = 0; k < passportID.length(); k++) {
+                char d = passportID.charAt(k);
+                if (!Character.isLetterOrDigit(d) && d != ' ') {
+                    throw new IllegalArgumentException("Passport ID can only contain letters and numbers!");
+                }
+            }
+            this.passportID = passportID.trim();
+        } catch (IllegalArgumentException e) {
+            System.out.println("Passenger setPassportID error: " + e.getMessage());
+            throw e;
+        }
     }
 
-    public void setPassengerID(int passengerID) {
-        if(passengerID <= 0){
-            throw new IllegalArgumentException("PassengerID cannot be zero or negative!");
+    public String getPhoneNumber() {
+        try {
+            return phoneNumber;
+        } catch (Exception e) {
+            System.out.println("Passenger getPhoneNumber error: " + e.getMessage());
+            return "";
         }
-        this.passengerID=passengerID;
     }
-    
-    public void setEmail(String email){
-            if(email == null || email.length()==0){
-            throw new IllegalArgumentException("Email cannot be empty");
+
+    public void setPhoneNumber(String phoneNumber) {
+        try {
+            if (phoneNumber == null || phoneNumber.trim().isEmpty()) {
+                throw new IllegalArgumentException("Phone number cannot be empty!");
+            }
+            this.phoneNumber = phoneNumber.trim();
+        } catch (IllegalArgumentException e) {
+            System.out.println("Passenger setPhoneNumber error: " + e.getMessage());
+            throw e;
         }
-        
-        if (!email.contains("@gmail") ) {
-            throw new IllegalArgumentException("Invalid email format");
-        } 
-        
     }
-    
-    public void displayInfo(){
-        System.out.println("name is: "+name);
-        System.out.println("PassengerID is: "+passengerID);
-        System.out.println("PassportID is: "+passportID);
-        System.out.println("Email is: "+email);
+
+    @Override
+    public void displayInfo() {
+        try {
+            super.displayInfo();
+            System.out.println("PassportID is: " + passportID);
+            System.out.println("Phone Number is: " + phoneNumber);
+        } catch (Exception e) {
+            System.out.println("Passenger displayInfo error: " + e.getMessage());
+        }
     }
 }
 

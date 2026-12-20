@@ -12,10 +12,10 @@
     import java.util.Comparator;
     import java.util.List;
 
-    public class Flights implements Display , Comparable<Flights>{
-        private int flightID;
-        private String country;
-        private String destination;
+public class Flights implements Display , Comparable<Flights>{
+    private int flightID;
+    private String country;
+    private String destination;
     private String departureTime;
     private String arrivalTime;
     private double price;

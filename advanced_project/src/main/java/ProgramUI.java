@@ -461,7 +461,7 @@ public class ProgramUI extends Application {
             }
             String date = modDateField.getText().trim();
             if (date.isEmpty()) {
-                date = bookings.get(bIdx).bookingDate;
+                date = bookings.get(bIdx).getBookingDate();
             }
             admin.modifyBooking(bookings.get(bIdx), date, seats.get(sIdx));
             modDateField.clear();
@@ -478,8 +478,8 @@ public class ProgramUI extends Application {
                 throw new IllegalStateException("Please select a booking first.");
             }
             Booking b = bookings.get(bIdx);
-            if (b.seat != null) {
-                b.seat.isAvailable = true;
+            if (b.getSeat() != null) {
+                b.getSeat().isAvailable = true;
             }
             admin.cancelBooking(b);
             refreshAll();
@@ -670,7 +670,7 @@ public class ProgramUI extends Application {
         mgrBookingBox.getItems().clear();
         for (int i = 0; i < bookings.size(); i++) {
             Booking b = bookings.get(i);
-            mgrBookingBox.getItems().add("Booking #" + (i + 1) + " | Date: " + b.bookingDate + " | Active: " + b.status);
+            mgrBookingBox.getItems().add("Booking #" + (i + 1) + " | Date: " + b.getBookingDate() + " | Active: " + b.isStatus());
         }
         restoreSelection(mgrBookingBox, selBooking);
 
@@ -732,9 +732,9 @@ public class ProgramUI extends Application {
         for (int i = 0; i < bookings.size(); i++) {
             Booking b = bookings.get(i);
             mgrBookingsList.getItems().add("Booking #" + (i + 1)
-                    + "  •  Date: " + b.bookingDate
-                    + "  •  Seat: " + (b.seat != null ? b.seat.seatNumber : "-")
-                    + "  •  " + (b.status ? "ACTIVE" : "CANCELLED"));
+                    + "  •  Date: " + b.getBookingDate()
+                    + "  •  Seat: " + (b.getSeat() != null ? b.getSeat().seatNumber : "-")
+                    + "  •  " + (b.isStatus() ? "ACTIVE" : "CANCELLED"));
         }
     }
 
@@ -772,9 +772,9 @@ public class ProgramUI extends Application {
         for (int i = 0; i < bookings.size(); i++) {
             Booking b = bookings.get(i);
             userBookingsList.getItems().add("Booking #" + (i + 1)
-                    + "  •  Date: " + b.bookingDate
-                    + "  •  Seat: " + (b.seat != null ? b.seat.seatNumber : "-")
-                    + "  •  " + (b.status ? "ACTIVE" : "CANCELLED"));
+                    + "  •  Date: " + b.getBookingDate()
+                    + "  •  Seat: " + (b.getSeat() != null ? b.getSeat().seatNumber : "-")
+                    + "  •  " + (b.isStatus() ? "ACTIVE" : "CANCELLED"));
         }
     }
 

@@ -12,7 +12,8 @@ package com.mycompany.advanced_project;
 
 
 
-public class Passengers implements Displayable {
+
+public class Passengers implements Display {
     private int passengerID;
     private String name;
     private String passportID;
@@ -124,7 +125,7 @@ public class Passengers implements Displayable {
         } 
         
     }
-    @Override
+    
     public void displayInfo(){
         System.out.println("name is: "+name);
         System.out.println("PassengerID is: "+passengerID);

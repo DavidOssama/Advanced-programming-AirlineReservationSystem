@@ -18,7 +18,15 @@ public class Business extends Seat{
      }
     
     
-    public double getPrice(){
+
+    public int getNumber(){
+        return seatNumber;
+    }
+    public boolean getisAvailable (){
+        return isAvailable ;
+    }
+    
+        public double getPrice(){
         price = super.SeatPrice * 1.5 ;
         return price;
     }

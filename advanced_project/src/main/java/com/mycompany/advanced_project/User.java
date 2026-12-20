@@ -56,31 +56,29 @@ public class User implements Displayable {
         System.out.println("Email is: "+email);
     }
     
-    public void CreateBooking(Booking b){
+    public void CreateBooking(Booking b,Seat seat){
         
         if (b == null || b.seat == null ) {
             throw new IllegalArgumentException("Booking or seat cannot be null.");
         }
-        if(!b.seat  .isAvailable){
+        if(!b.seat.isAvailable){
             throw new IllegalStateException("Seat is already booked.");    
         }
         
-
+        
+        
+/*
         b.calculatePrice();
-        //b.setStatus(true);
-        //b.getBookedSeat().isAvailable = false;
-        bookings.add(b);        
+        b.status= true;
+        b.seat.isAvailable = false;
+        bookings.add(b);   */     
     }
     
     public void Cancel(Booking b) {
         if (b == null) {
             throw new IllegalArgumentException("Booking cannot be null.");
         }
-
-        /*b.setStatus(false);
-        if (b.getBookedSeat() != null) {
-            b.getBookedSeat().isAvailable = true;
-        }*/
+        b.cancel();
         bookings.remove(b);
     }    
 }

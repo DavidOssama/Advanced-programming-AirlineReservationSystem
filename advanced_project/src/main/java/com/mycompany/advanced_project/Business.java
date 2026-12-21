@@ -4,6 +4,7 @@
  */
 package com.mycompany.advanced_project;
 
+
 public class Business extends Seat {
 
     public Business(String seatNumber, boolean isAvailable) {

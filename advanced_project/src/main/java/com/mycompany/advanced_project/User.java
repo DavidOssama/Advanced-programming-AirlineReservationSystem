@@ -4,15 +4,15 @@
 
 package com.mycompany.advanced_project;
 
-
 import java.util.ArrayList;
 import java.util.List;
 
 public class User implements Display {
-    protected int UserID;
-    protected String name;
-    protected String email;
-    protected List<Booking> bookings;
+    private int UserID;
+    private String name;
+    private String email;
+    private List<Booking> bookings;
+
 
     public User(int UserID, String name, String email) {
         try {
@@ -98,15 +98,18 @@ public class User implements Display {
 
     public void CreateBooking(Booking b) {
         try {
-            if (b == null || b.seat == null) {
+
+            if (b == null || b.getSeat() == null) {
+
                 throw new IllegalArgumentException("Booking or seat cannot be null.");
             }
             if (bookings.contains(b)) {
                 throw new IllegalStateException("Booking is already added.");
             }
 
-            b.status = true;
-            b.seat.isAvailable = false;
+
+            b.setStatus(true);
+            b.getSeat().isAvailable = false;
             b.calculatePrice();
             bookings.add(b);
         } catch (IllegalArgumentException | IllegalStateException e) {
@@ -126,7 +129,9 @@ public class User implements Display {
                 throw new IllegalStateException("Booking not found in user's bookings.");
             }
 
-            if (b.status) {
+
+            if (b.isStatus()) {
+
                 b.cancel();
             }
             bookings.remove(b);
@@ -137,4 +142,7 @@ public class User implements Display {
             System.out.println("User Cancel unexpected error: " + e.getMessage());
         }
     }
+
 }
+
+

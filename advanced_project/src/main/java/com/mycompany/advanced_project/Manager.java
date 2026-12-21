@@ -11,12 +11,13 @@ package com.mycompany.advanced_project;
 import java.util.ArrayList;
 import java.util.List;
 
+
 public class Manager implements Display {
-    protected int managerID;
-    protected String name;
-    protected String email;
-    protected Booking booking;
-    protected Airline airline;
+    private int managerID;
+    private String name;
+    private String email;
+    private Booking booking;
+    private Airline airline;
 
     private List<Airline> airlines = new ArrayList<>();
     private List<Flights> flights = new ArrayList<>();
@@ -42,6 +43,7 @@ public class Manager implements Display {
             throw e;
         }
     }
+
 
     // --- LOAD / REGISTER EXISTING DATA ---
     public void addAirline(Airline a) {
@@ -130,21 +132,27 @@ public class Manager implements Display {
                 throw new IllegalStateException("Booking is not on manager's screen!");
             }
             if (newDate != null && !newDate.trim().isEmpty()) {
-                b.bookingDate = newDate.trim();
+
+                b.setBookingDate(newDate.trim());
+
             }
             if (newSeat != null) {
                 if (!newSeat.getisAvailable()) {
                     throw new IllegalStateException("New seat is already booked!");
                 }
-                if (b.seat != null) {
-                    b.seat.isAvailable = true;
+
+                if (b.getSeat() != null) {
+                    b.getSeat().isAvailable = true;
                 }
-                b.seat = newSeat;
+                b.setSeat(newSeat);
+
                 newSeat.isAvailable = false;
                 b.calculatePrice();
             }
             this.booking = b;
-            System.out.println("Booking #" + b.bookingID + " updated.");
+
+            System.out.println("Booking #" + b.getBookingID() + " updated.");
+
         } catch (IllegalArgumentException | IllegalStateException e) {
             System.out.println("Manager modifyBooking error: " + e.getMessage());
             throw e;
@@ -245,3 +253,5 @@ public class Manager implements Display {
         }
     }
 }
+
+

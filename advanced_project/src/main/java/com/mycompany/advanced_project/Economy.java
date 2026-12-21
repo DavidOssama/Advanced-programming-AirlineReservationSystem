@@ -4,6 +4,7 @@
  */
 package com.mycompany.advanced_project;
 
+
 public class Economy extends Seat {
 
     public Economy(String seatNumber, boolean isAvailable) {

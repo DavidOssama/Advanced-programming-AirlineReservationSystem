@@ -4,11 +4,7 @@
 
 package com.mycompany.advanced_project;
 
-/**
- *
 
- * @author David
-*/
 public class Advanced_project {
 
     public static void main(String[] args) {
@@ -79,8 +75,8 @@ public class Advanced_project {
 //            System.out.println("Main unexpected error: " + e.getMessage());
 //        }
 
-        
-        
 
+        
+        
     }
 }

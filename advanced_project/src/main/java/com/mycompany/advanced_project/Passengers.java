@@ -4,10 +4,7 @@
 
 package com.mycompany.advanced_project;
 
-/**
- *
- * @author David
- */
+
 public class Passengers extends User {
     private String passportID;
     private String phoneNumber;

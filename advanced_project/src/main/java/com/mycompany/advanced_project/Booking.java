@@ -9,12 +9,13 @@ package com.mycompany.advanced_project;
  * @author David
  */
 public class Booking implements Cancellable, Display {
-    protected static int current_bookingID = 0;
-    protected int bookingID;
-    protected String bookingDate;
-    protected double totalPrice;
-    protected boolean status;
-    protected Seat seat;
+
+    private static int current_bookingID = 0;
+    private int bookingID;
+    private String bookingDate;
+    private double totalPrice;
+    private boolean status;
+    private Seat seat;
 
     public Booking(String bookingDate, Seat seat) {
         try {
@@ -40,6 +41,138 @@ public class Booking implements Cancellable, Display {
         }
     }
 
+public static int getCurrent_bookingID() {
+        try {
+            return current_bookingID;
+        } catch (Exception e) {
+            System.out.println("Booking getCurrent_bookingID error: " + e.getMessage());
+            return 0;
+        }
+    }
+
+    public int getBookingID() {
+        try {
+            return bookingID;
+        } catch (Exception e) {
+            System.out.println("Booking getBookingID error: " + e.getMessage());
+            return 0;
+        }
+    }
+
+    public String getBookingDate() {
+        try {
+            if (bookingDate == null) {
+                throw new IllegalStateException("Booking date is not initialized.");
+            }
+            return bookingDate;
+        } catch (IllegalStateException e) {
+            System.out.println("Booking getBookingDate error: " + e.getMessage());
+            return "";
+        }
+    }
+
+    public double getTotalPrice() {
+        try {
+            return totalPrice;
+        } catch (Exception e) {
+            System.out.println("Booking getTotalPrice error: " + e.getMessage());
+            return 0.0;
+        }
+    }
+
+    public boolean isStatus() {
+        try {
+            return status;
+        } catch (Exception e) {
+            System.out.println("Booking isStatus error: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public Seat getSeat() {
+        try {
+            if (seat == null) {
+                throw new IllegalStateException("Seat is not initialized.");
+            }
+            return seat;
+        } catch (IllegalStateException e) {
+            System.out.println("Booking getSeat error: " + e.getMessage());
+            return null;
+        }
+    }
+
+    public static void setCurrent_bookingID(int current_bookingID) {
+        try {
+            if (current_bookingID < 0) {
+                throw new IllegalArgumentException("Current booking ID cannot be negative!");
+            }
+            Booking.current_bookingID = current_bookingID;
+        } catch (IllegalArgumentException e) {
+            System.out.println("Booking setCurrent_bookingID error: " + e.getMessage());
+            throw e;
+        }
+    }
+
+    public void setBookingID(int bookingID) {
+        try {
+            if (bookingID <= 0) {
+                throw new IllegalArgumentException("Booking ID must be positive!");
+            }
+            this.bookingID = bookingID;
+        } catch (IllegalArgumentException e) {
+            System.out.println("Booking setBookingID error: " + e.getMessage());
+            throw e;
+        }
+    }
+
+    public void setBookingDate(String bookingDate) {
+        try {
+            if (bookingDate == null || bookingDate.trim().isEmpty()) {
+                throw new IllegalArgumentException("Booking date cannot be empty!");
+            }
+            this.bookingDate = bookingDate.trim();
+        } catch (IllegalArgumentException e) {
+            System.out.println("Booking setBookingDate error: " + e.getMessage());
+            throw e;
+        }
+    }
+
+    public void setTotalPrice(double totalPrice) {
+        try {
+            if (totalPrice < 0) {
+                throw new IllegalArgumentException("Total price cannot be negative!");
+            }
+            this.totalPrice = totalPrice;
+        } catch (IllegalArgumentException e) {
+            System.out.println("Booking setTotalPrice error: " + e.getMessage());
+            throw e;
+        }
+    }
+
+    public void setStatus(boolean status) {
+        try {
+            this.status = status;
+        } catch (Exception e) {
+            System.out.println("Booking setStatus error: " + e.getMessage());
+        }
+    }
+
+    public void setSeat(Seat seat) {
+        try {
+            if (seat == null) {
+                throw new IllegalArgumentException("Seat cannot be null!");
+            }
+            if (!seat.getisAvailable()) {
+                throw new IllegalStateException("Seat " + seat.getNumber() + " is already booked!");
+            }
+            this.seat = seat;
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            System.out.println("Booking setSeat error: " + e.getMessage());
+            throw e;
+        }
+    }
+
+
     public double calculatePrice() {
         try {
             if (seat == null) {
@@ -51,11 +184,11 @@ public class Booking implements Cancellable, Display {
             System.out.println("Booking calculatePrice error: " + e.getMessage());
             return this.totalPrice;
         }
+
     }
 
-    public void displayBooking() {
-        displayInfo();
-    }
+  
+    
 
     @Override
     public void displayInfo() {

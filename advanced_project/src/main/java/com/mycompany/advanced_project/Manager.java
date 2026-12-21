@@ -9,8 +9,9 @@ package com.mycompany.advanced_project;
  * @author David
  */
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
-
 
 public class Manager implements Display {
     private int managerID;
@@ -43,7 +44,6 @@ public class Manager implements Display {
             throw e;
         }
     }
-
 
     // --- LOAD / REGISTER EXISTING DATA ---
     public void addAirline(Airline a) {
@@ -132,27 +132,21 @@ public class Manager implements Display {
                 throw new IllegalStateException("Booking is not on manager's screen!");
             }
             if (newDate != null && !newDate.trim().isEmpty()) {
-
                 b.setBookingDate(newDate.trim());
-
             }
             if (newSeat != null) {
                 if (!newSeat.getisAvailable()) {
                     throw new IllegalStateException("New seat is already booked!");
                 }
-
                 if (b.getSeat() != null) {
                     b.getSeat().isAvailable = true;
                 }
                 b.setSeat(newSeat);
-
                 newSeat.isAvailable = false;
                 b.calculatePrice();
             }
             this.booking = b;
-
             System.out.println("Booking #" + b.getBookingID() + " updated.");
-
         } catch (IllegalArgumentException | IllegalStateException e) {
             System.out.println("Manager modifyBooking error: " + e.getMessage());
             throw e;
@@ -197,6 +191,25 @@ public class Manager implements Display {
             passengers.remove(p);
         } catch (IllegalArgumentException e) {
             System.out.println("Manager dropPassenger error: " + e.getMessage());
+            throw e;
+        }
+    }
+
+    public List<Flights> getFlights() {
+        return flights;
+    }
+
+    // --- SORT (Generic Arrays.sort using Comparable<Flights>) ---
+    public void sortFlights() {
+        try {
+            if (flights == null || flights.isEmpty()) {
+                throw new IllegalStateException("No flights available to sort!");
+            }
+            Flights[] flightArray = flights.toArray(new Flights[0]);
+            Arrays.sort(flightArray);
+            flights = new ArrayList<>(Arrays.asList(flightArray));
+        } catch (IllegalStateException e) {
+            System.out.println("Manager sortFlights error: " + e.getMessage());
             throw e;
         }
     }
@@ -253,5 +266,3 @@ public class Manager implements Display {
         }
     }
 }
-
-

@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.Map;
 import javafx.application.Application;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
@@ -21,14 +23,20 @@ import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
+/**
+ *
+ * @author David
+ */
 public class ProgramUI extends Application {
 
-    // ==================== 1. DATA STORAGE ====================
+    // ==================== 1. RUNTIME DATA & STATE ====================
     private final Manager admin = new Manager(1, "Omar Hassan", "omar.admin@gmail.com");
     private final List<Airline> airlines = new ArrayList<>();
     private final List<Flights> flights = new ArrayList<>();
@@ -36,14 +44,12 @@ public class ProgramUI extends Application {
     private final List<Booking> bookings = new ArrayList<>();
     private final List<Seat> seats = new ArrayList<>();
 
-    // Extra maps to keep airline names, flight dates, flight airlines, and seats
-    private final Map<Airline, String> airlineNames = new HashMap<>();
-    private final Map<Integer, String> flightDates = new HashMap<>();
-    private final Map<Integer, Airline> flightAirlines = new HashMap<>();
-    private final Map<Integer, List<Seat>> flightSeats = new HashMap<>();
+    private final Map<Integer, List<Seat>> flightSeatsMap = new HashMap<>();
+    private final Map<Integer, String> flightDatesMap = new HashMap<>();
+    private final Map<Integer, Airline> flightAirlineMap = new HashMap<>();
     private int nextPassengerId = 1;
 
-    // ==================== 2. MANAGER CONTROLS ====================
+    // ==================== 2. MANAGER UI CONTROLS ====================
     private TextField airlineNameField;
     private ComboBox<String> mgrAirlineBox;
     private TextField flightIdField, originField, destField, priceField, flightDateField, depField, arrField;
@@ -53,237 +59,278 @@ public class ProgramUI extends Application {
     private ListView<String> mgrAirlinesList, mgrFlightsList, mgrBookingsList;
     private Label mgrStatsLabel;
 
-    // ==================== 3. PASSENGER CONTROLS ====================
+    // ==================== 3. PASSENGER UI CONTROLS ====================
     private TextField pNameField, pEmailField, pPassportField, pPhoneField;
     private ComboBox<String> userPassengerBox, userFlightBox, userSeatBox;
     private TextField bookDateField;
-    private Label userProfileLabel;
+    private Label userProfileCardLabel;
     private ListView<String> userFlightsList, userSeatsList, userBookingsList;
 
-    // ==================== 4. MAIN WINDOW & TABS ====================
+    // ==================== 4. STAGE & TAB SETUP ====================
     @Override
-    public void start(Stage stage) {
-        Tab managerTab = new Tab("Manager Portal", buildManagerTab());
-        Tab passengerTab = new Tab("Passenger Portal", buildPassengerTab());
+    public void start(Stage primaryStage) {
+        Tab managerTab = new Tab("  Manager Portal  ", buildManagerPortal());
+        Tab userTab = new Tab("  Passenger Portal  ", buildPassengerPortal());
         managerTab.setClosable(false);
-        passengerTab.setClosable(false);
+        userTab.setClosable(false);
 
-        TabPane tabs = new TabPane(managerTab, passengerTab);
-        // Refresh lists whenever the user switches tabs
-        tabs.getSelectionModel().selectedItemProperty().addListener((obs, oldTab, newTab) -> refreshAll());
+        TabPane tabPane = new TabPane(managerTab, userTab);
+        tabPane.getSelectionModel().selectedItemProperty().addListener((obs, oldT, newT) -> refreshAll());
 
         refreshAll();
-        stage.setTitle("Airport Management System");
-        stage.setScene(new Scene(tabs, 1120, 760));
-        stage.show();
+        primaryStage.setTitle("Airport Management System");
+        primaryStage.setScene(new Scene(tabPane, 1120, 760));
+        primaryStage.show();
     }
 
-    // ==================== 5. MANAGER PORTAL UI ====================
-    private BorderPane buildManagerTab() {
-        BorderPane root = new BorderPane();
-        root.setPadding(new Insets(12));
+    // ==================== 5. MANAGER PORTAL LAYOUT ====================
+    private BorderPane buildManagerPortal() {
+        BorderPane layout = new BorderPane();
+        layout.setPadding(new Insets(16));
 
-        // -- 5A. Add Airline --
-        airlineNameField = new TextField();
-        airlineNameField.setPromptText("e.g. EgyptAir");
-        Button addAirlineBtn = new Button("Add Airline");
+        layout.setTop(headerBlock(
+                "Airport Operations — Manager Portal",
+                "Add airlines, schedule flights with date & times, and manage operations with buttons."
+        ));
+
+        // -- Partition 5A: Airlines Setup Card --
+        airlineNameField = styledField("e.g. EgyptAir");
+        Button addAirlineBtn = primaryButton("Add Airline");
         addAirlineBtn.setOnAction(e -> addAirline());
 
-        GridPane airlineGrid = makeGrid();
-        airlineGrid.add(new Label("Airline Name"), 0, 0);
-        airlineGrid.add(airlineNameField, 1, 0);
-        airlineGrid.add(addAirlineBtn, 1, 1);
+        GridPane sec1Grid = twoColumnGrid();
+        sec1Grid.add(fieldLabel("Airline Name"), 0, 0);
+        sec1Grid.add(airlineNameField, 1, 0);
+        sec1Grid.add(addAirlineBtn, 1, 1);
 
-        // -- 5B. Create Flight --
+        // -- Partition 5B: Create Flight Card --
         mgrAirlineBox = new ComboBox<>();
-        flightIdField = new TextField();
-        originField = new TextField();
-        destField = new TextField();
-        priceField = new TextField();
-        flightDateField = new TextField();
-        depField = new TextField();
-        arrField = new TextField();
-        econSeatsField = new TextField();
-        busSeatsField = new TextField();
-        Button addFlightBtn = new Button("Create Flight & Generate Seats");
+        mgrAirlineBox.setMaxWidth(Double.MAX_VALUE);
+        flightIdField = styledField("e.g. 101");
+        originField = styledField("e.g. Cairo");
+        destField = styledField("e.g. London");
+        priceField = styledField("e.g. 850");
+        flightDateField = styledField("e.g. 2026-12-20");
+        depField = styledField("e.g. 10:00");
+        arrField = styledField("e.g. 15:30");
+        econSeatsField = styledField("e.g. 20");
+        busSeatsField = styledField("e.g. 6");
+
+        Button addFlightBtn = primaryButton("Create Flight & Generate Seats");
         addFlightBtn.setOnAction(e -> addFlight());
 
-        GridPane flightGrid = makeGrid();
-        flightGrid.add(new Label("Select Airline"), 0, 0);
-        flightGrid.add(mgrAirlineBox, 1, 0);
-        flightGrid.add(new Label("Flight ID"), 0, 1);
-        flightGrid.add(flightIdField, 1, 1);
-        flightGrid.add(new Label("Origin"), 0, 2);
-        flightGrid.add(originField, 1, 2);
-        flightGrid.add(new Label("Destination"), 0, 3);
-        flightGrid.add(destField, 1, 3);
-        flightGrid.add(new Label("Ticket Price ($)"), 0, 4);
-        flightGrid.add(priceField, 1, 4);
-        flightGrid.add(new Label("Flight Date"), 0, 5);
-        flightGrid.add(flightDateField, 1, 5);
-        flightGrid.add(new Label("Departure Time"), 0, 6);
-        flightGrid.add(depField, 1, 6);
-        flightGrid.add(new Label("Arrival Time"), 0, 7);
-        flightGrid.add(arrField, 1, 7);
-        flightGrid.add(new Label("Economy Seats"), 0, 8);
-        flightGrid.add(econSeatsField, 1, 8);
-        flightGrid.add(new Label("Business Seats"), 0, 9);
-        flightGrid.add(busSeatsField, 1, 9);
-        flightGrid.add(addFlightBtn, 1, 10);
+        GridPane sec2Grid = twoColumnGrid();
+        sec2Grid.add(fieldLabel("Select Airline"), 0, 0);
+        sec2Grid.add(mgrAirlineBox, 1, 0);
+        sec2Grid.add(fieldLabel("Flight ID"), 0, 1);
+        sec2Grid.add(flightIdField, 1, 1);
+        sec2Grid.add(fieldLabel("Origin"), 0, 2);
+        sec2Grid.add(originField, 1, 2);
+        sec2Grid.add(fieldLabel("Destination"), 0, 3);
+        sec2Grid.add(destField, 1, 3);
+        sec2Grid.add(fieldLabel("Ticket Price ($)"), 0, 4);
+        sec2Grid.add(priceField, 1, 4);
+        sec2Grid.add(fieldLabel("Flight Date"), 0, 5);
+        sec2Grid.add(flightDateField, 1, 5);
+        sec2Grid.add(fieldLabel("Departure Time"), 0, 6);
+        sec2Grid.add(depField, 1, 6);
+        sec2Grid.add(fieldLabel("Arrival Time"), 0, 7);
+        sec2Grid.add(arrField, 1, 7);
+        sec2Grid.add(fieldLabel("Economy Seats"), 0, 8);
+        sec2Grid.add(econSeatsField, 1, 8);
+        sec2Grid.add(fieldLabel("Business Seats"), 0, 9);
+        sec2Grid.add(busSeatsField, 1, 9);
+        sec2Grid.add(addFlightBtn, 1, 10);
 
-        // -- 5C. Modify or Cancel Flights & Bookings --
+        // -- Partition 5C: Modify or Cancel Card --
         mgrFlightBox = new ComboBox<>();
-        modDestField = new TextField();
-        modPriceField = new TextField();
-        Button modFlightBtn = new Button("Update Flight");
+        mgrFlightBox.setMaxWidth(Double.MAX_VALUE);
+        modDestField = styledField("New Destination");
+        modPriceField = styledField("New Price ($)");
+
+        Button modFlightBtn = secondaryButton("Update Flight");
         modFlightBtn.setOnAction(e -> modifyFlight());
-        Button dropFlightBtn = new Button("Drop Flight");
+        Button dropFlightBtn = dangerButton("Drop Flight");
         dropFlightBtn.setOnAction(e -> dropFlight());
 
         mgrBookingBox = new ComboBox<>();
+        mgrBookingBox.setMaxWidth(Double.MAX_VALUE);
         mgrSeatBox = new ComboBox<>();
-        modDateField = new TextField();
-        Button modBookingBtn = new Button("Update Booking");
+        mgrSeatBox.setMaxWidth(Double.MAX_VALUE);
+        modDateField = styledField("New Date (YYYY-MM-DD)");
+
+        Button modBookingBtn = secondaryButton("Update Booking");
         modBookingBtn.setOnAction(e -> modifyBooking());
-        Button cancelBookingBtn = new Button("Cancel Booking");
+        Button cancelBookingBtn = dangerButton("Cancel Booking");
         cancelBookingBtn.setOnAction(e -> cancelBooking());
 
-        GridPane manageGrid = makeGrid();
-        manageGrid.add(new Label("Select Flight"), 0, 0);
-        manageGrid.add(mgrFlightBox, 1, 0);
-        manageGrid.add(new Label("New Destination"), 0, 1);
-        manageGrid.add(modDestField, 1, 1);
-        manageGrid.add(new Label("New Price"), 0, 2);
-        manageGrid.add(modPriceField, 1, 2);
-        manageGrid.add(new HBox(8, modFlightBtn, dropFlightBtn), 1, 3);
-        manageGrid.add(new Label("Select Booking"), 0, 4);
-        manageGrid.add(mgrBookingBox, 1, 4);
-        manageGrid.add(new Label("Reassign Seat"), 0, 5);
-        manageGrid.add(mgrSeatBox, 1, 5);
-        manageGrid.add(new Label("New Date"), 0, 6);
-        manageGrid.add(modDateField, 1, 6);
-        manageGrid.add(new HBox(8, modBookingBtn, cancelBookingBtn), 1, 7);
+        GridPane sec3Grid = twoColumnGrid();
+        sec3Grid.add(fieldLabel("Select Flight"), 0, 0);
+        sec3Grid.add(mgrFlightBox, 1, 0);
+        sec3Grid.add(fieldLabel("New Destination"), 0, 1);
+        sec3Grid.add(modDestField, 1, 1);
+        sec3Grid.add(fieldLabel("New Price"), 0, 2);
+        sec3Grid.add(modPriceField, 1, 2);
+        sec3Grid.add(new HBox(8, modFlightBtn, dropFlightBtn), 1, 3);
+        sec3Grid.add(fieldLabel("Select Booking"), 0, 4);
+        sec3Grid.add(mgrBookingBox, 1, 4);
+        sec3Grid.add(fieldLabel("Reassign Seat"), 0, 5);
+        sec3Grid.add(mgrSeatBox, 1, 5);
+        sec3Grid.add(fieldLabel("New Date"), 0, 6);
+        sec3Grid.add(modDateField, 1, 6);
+        sec3Grid.add(new HBox(8, modBookingBtn, cancelBookingBtn), 1, 7);
 
-        VBox leftBox = new VBox(12,
-                makeBox("1. Airlines Setup", airlineGrid),
-                makeBox("2. Create Flight", flightGrid),
-                makeBox("3. Modify or Cancel", manageGrid)
+        VBox sectionsColumn = new VBox(14,
+                createCard("1. Airlines Setup", sec1Grid),
+                createCard("2. Create Flight", sec2Grid),
+                createCard("3. Modify or Cancel", sec3Grid)
         );
-        ScrollPane leftScroll = new ScrollPane(leftBox);
+        sectionsColumn.setPadding(new Insets(4, 12, 4, 2));
+
+        ScrollPane leftScroll = new ScrollPane(sectionsColumn);
         leftScroll.setFitToWidth(true);
-        leftScroll.setPrefWidth(470);
-        root.setLeft(leftScroll);
+        leftScroll.setPrefWidth(490);
+        layout.setLeft(leftScroll);
 
-        // -- 5D. Manager Overview Lists --
+        // -- Partition 5D: Manager Overview Lists & Inspection Buttons --
         mgrStatsLabel = new Label();
+        mgrStatsLabel.setStyle("-fx-font-weight: bold;");
+
         mgrAirlinesList = new ListView<>();
+        mgrAirlinesList.setPrefHeight(115);
         mgrFlightsList = new ListView<>();
+        mgrFlightsList.setPrefHeight(155);
         mgrBookingsList = new ListView<>();
-        Button sortBtn = new Button("Sort Flights by Price");
-        sortBtn.setOnAction(e -> sortFlightsByPrice());
+        mgrBookingsList.setPrefHeight(140);
 
-        VBox rightBox = new VBox(8,
+        Button sortMgrFlightsBtn = secondaryButton("Sort Flights by Price");
+        sortMgrFlightsBtn.setOnAction(e -> sortFlightsByPrice());
+
+        VBox rightContent = new VBox(8,
                 mgrStatsLabel,
-                new Label("Airlines (ID + Name + Number of Flights)"), mgrAirlinesList,
-                new Label("Flights"), mgrFlightsList,
-                new Label("Bookings"), mgrBookingsList,
-                sortBtn
+                fieldLabel("Airlines (ID + Name + Number of Flights)"), mgrAirlinesList,
+                fieldLabel("Flights"), mgrFlightsList,
+                fieldLabel("Bookings"), mgrBookingsList,
+                new HBox(8, sortMgrFlightsBtn)
         );
-        rightBox.setPadding(new Insets(0, 0, 0, 12));
-        root.setCenter(makeBox("Airport Overview", rightBox));
+        VBox.setVgrow(rightContent, Priority.ALWAYS);
 
-        return root;
+        VBox rightCard = createCard("Airport Overview", rightContent);
+        BorderPane.setMargin(rightCard, new Insets(4, 0, 4, 8));
+        layout.setCenter(rightCard);
+
+        return layout;
     }
 
-    // ==================== 6. PASSENGER PORTAL UI ====================
-    private BorderPane buildPassengerTab() {
-        BorderPane root = new BorderPane();
-        root.setPadding(new Insets(12));
+    // ==================== 6. PASSENGER PORTAL LAYOUT ====================
+    private BorderPane buildPassengerPortal() {
+        BorderPane layout = new BorderPane();
+        layout.setPadding(new Insets(16));
 
-        // -- 6A. Passenger Registration --
-        pNameField = new TextField();
-        pEmailField = new TextField();
-        pPassportField = new TextField();
-        pPhoneField = new TextField();
-        Button createPassBtn = new Button("Create Passenger Profile (Auto ID)");
-        createPassBtn.setOnAction(e -> createPassenger());
+        layout.setTop(headerBlock(
+                "Passenger Booking Portal",
+                "Step 1: Create your profile (ID is auto-generated). Step 2: Pick a flight & open seat using buttons."
+        ));
 
-        GridPane passGrid = makeGrid();
-        passGrid.add(new Label("Full Name"), 0, 0);
-        passGrid.add(pNameField, 1, 0);
-        passGrid.add(new Label("Email Address"), 0, 1);
-        passGrid.add(pEmailField, 1, 1);
-        passGrid.add(new Label("Passport Number"), 0, 2);
-        passGrid.add(pPassportField, 1, 2);
-        passGrid.add(new Label("Phone Number"), 0, 3);
-        passGrid.add(pPhoneField, 1, 3);
-        passGrid.add(createPassBtn, 1, 4);
+        // -- Partition 6A: Passenger Registration Card --
+        pNameField = styledField("e.g. David Ossama");
+        pEmailField = styledField("e.g. david@gmail.com");
+        pPassportField = styledField("e.g. A12345678");
+        pPhoneField = styledField("e.g. 01012345678");
 
-        // -- 6B. Seat Booking (Flight date is locked) --
+        Button savePassengerBtn = primaryButton("Create Passenger Profile (Auto ID)");
+        savePassengerBtn.setOnAction(e -> createPassenger());
+
+        GridPane step1Grid = twoColumnGrid();
+        step1Grid.add(fieldLabel("Full Name"), 0, 0);
+        step1Grid.add(pNameField, 1, 0);
+        step1Grid.add(fieldLabel("Email Address"), 0, 1);
+        step1Grid.add(pEmailField, 1, 1);
+        step1Grid.add(fieldLabel("Passport Number"), 0, 2);
+        step1Grid.add(pPassportField, 1, 2);
+        step1Grid.add(fieldLabel("Phone Number"), 0, 3);
+        step1Grid.add(pPhoneField, 1, 3);
+        step1Grid.add(savePassengerBtn, 1, 4);
+
+        // -- Partition 6B: Seat Reservation Card (Locked Flight Date) --
         userPassengerBox = new ComboBox<>();
-        userPassengerBox.setOnAction(e -> refreshPassengerLists());
+        userPassengerBox.setMaxWidth(Double.MAX_VALUE);
+        userPassengerBox.setOnAction(e -> refreshUserScreen());
 
         userFlightBox = new ComboBox<>();
+        userFlightBox.setMaxWidth(Double.MAX_VALUE);
         userFlightBox.setOnAction(e -> {
-            syncFlightDate();
-            refreshSeatBox();
-            refreshPassengerLists();
+            syncBookingDateWithSelectedFlight();
+            refreshUserSeatBox();
+            refreshUserScreen();
         });
 
         userSeatBox = new ComboBox<>();
-        bookDateField = new TextField();
-        bookDateField.setEditable(false); // Locked to selected flight date
+        userSeatBox.setMaxWidth(Double.MAX_VALUE);
 
-        Button bookBtn = new Button("Reserve Seat & Confirm Booking");
+        bookDateField = lockedField("Auto-filled from selected flight");
+
+        Button bookBtn = primaryButton("Reserve Seat & Confirm Booking");
         bookBtn.setOnAction(e -> reserveAndBook());
-        Button detailsBtn = new Button("Flight Details");
-        detailsBtn.setOnAction(e -> showFlightDetails());
-        Button sortBtn = new Button("Sort by Price");
-        sortBtn.setOnAction(e -> sortFlightsByPrice());
+        Button viewFlightDetailsBtn = secondaryButton("Flight Details");
+        viewFlightDetailsBtn.setOnAction(e -> viewSelectedFlightDetails());
+        Button sortUserFlightsBtn = secondaryButton("Sort by Price");
+        sortUserFlightsBtn.setOnAction(e -> sortFlightsByPrice());
 
-        GridPane bookGrid = makeGrid();
-        bookGrid.add(new Label("Select Passenger"), 0, 0);
-        bookGrid.add(userPassengerBox, 1, 0);
-        bookGrid.add(new Label("Select Flight"), 0, 1);
-        bookGrid.add(userFlightBox, 1, 1);
-        bookGrid.add(new Label("Choose Open Seat"), 0, 2);
-        bookGrid.add(userSeatBox, 1, 2);
-        bookGrid.add(new Label("Flight Date (Locked)"), 0, 3);
-        bookGrid.add(bookDateField, 1, 3);
-        bookGrid.add(new HBox(8, bookBtn, detailsBtn, sortBtn), 1, 4);
+        GridPane step2Grid = twoColumnGrid();
+        step2Grid.add(fieldLabel("Select Passenger"), 0, 0);
+        step2Grid.add(userPassengerBox, 1, 0);
+        step2Grid.add(fieldLabel("Select Flight"), 0, 1);
+        step2Grid.add(userFlightBox, 1, 1);
+        step2Grid.add(fieldLabel("Choose Open Seat"), 0, 2);
+        step2Grid.add(userSeatBox, 1, 2);
+        step2Grid.add(fieldLabel("Flight Date (Locked)"), 0, 3);
+        step2Grid.add(bookDateField, 1, 3);
+        step2Grid.add(new HBox(8, bookBtn, viewFlightDetailsBtn, sortUserFlightsBtn), 1, 4);
 
-        VBox leftBox = new VBox(12,
-                makeBox("Step 1: Passenger Registration", passGrid),
-                makeBox("Step 2: Reserve Your Seat", bookGrid)
+        VBox leftColumn = new VBox(14,
+                createCard("Step 1: Passenger Registration", step1Grid),
+                createCard("Step 2: Reserve Your Seat", step2Grid)
         );
-        leftBox.setPrefWidth(470);
-        root.setLeft(leftBox);
+        leftColumn.setPadding(new Insets(4, 12, 4, 2));
 
-        // -- 6C. Passenger Lists --
-        userProfileLabel = new Label("No passenger selected.");
+        ScrollPane leftScroll = new ScrollPane(leftColumn);
+        leftScroll.setFitToWidth(true);
+        leftScroll.setPrefWidth(490);
+        layout.setLeft(leftScroll);
+
+        // -- Partition 6C: Passenger Dashboard Lists --
+        userProfileCardLabel = new Label("No passenger selected yet.");
+        userProfileCardLabel.setStyle("-fx-font-weight: bold;");
+
         userFlightsList = new ListView<>();
+        userFlightsList.setPrefHeight(130);
         userSeatsList = new ListView<>();
+        userSeatsList.setPrefHeight(120);
         userBookingsList = new ListView<>();
+        userBookingsList.setPrefHeight(130);
 
-        VBox rightBox = new VBox(8,
-                userProfileLabel,
-                new Label("Available Flights"), userFlightsList,
-                new Label("Open Seats on Selected Flight"), userSeatsList,
-                new Label("Your Reservations"), userBookingsList
+        VBox rightContent = new VBox(8,
+                userProfileCardLabel,
+                fieldLabel("Available Flights"), userFlightsList,
+                fieldLabel("Open Seats on Selected Flight"), userSeatsList,
+                fieldLabel("Your Reservations"), userBookingsList
         );
-        rightBox.setPadding(new Insets(0, 0, 0, 12));
-        root.setCenter(makeBox("Passenger Dashboard", rightBox));
+        VBox.setVgrow(rightContent, Priority.ALWAYS);
 
-        return root;
+        VBox rightCard = createCard("Passenger Dashboard", rightContent);
+        BorderPane.setMargin(rightCard, new Insets(4, 0, 4, 8));
+        layout.setCenter(rightCard);
+
+        return layout;
     }
 
-    // ==================== 7. ACTIONS ====================
+    // ==================== 7. MANAGER & PASSENGER ACTIONS ====================
     private void addAirline() {
         try {
             String name = airlineNameField.getText().trim();
             Airline a = new Airline(airlines.size() + 1, name);
             airlines.add(a);
-            airlineNames.put(a, name);
             admin.addAirline(a);
             airlineNameField.clear();
             refreshAll();
@@ -296,44 +343,40 @@ public class ProgramUI extends Application {
     private void addFlight() {
         try {
             int aIdx = mgrAirlineBox.getSelectionModel().getSelectedIndex();
-            if (aIdx < 0) {
-                throw new IllegalStateException("Select an airline first.");
+            if (airlines.isEmpty() || aIdx < 0 || aIdx >= airlines.size()) {
+                throw new IllegalStateException("Please add and select an airline first.");
             }
-            Airline airline = airlines.get(aIdx);
+            Airline chosenAirline = airlines.get(aIdx);
 
             int id = Integer.parseInt(flightIdField.getText().trim());
             String origin = originField.getText().trim();
             String dest = destField.getText().trim();
             double price = Double.parseDouble(priceField.getText().trim());
-            String date = flightDateField.getText().trim();
+            String fDate = flightDateField.getText().trim();
             String dep = depField.getText().trim();
             String arr = arrField.getText().trim();
-            int econ = Integer.parseInt(econSeatsField.getText().trim());
-            int bus = Integer.parseInt(busSeatsField.getText().trim());
+            int econCount = Integer.parseInt(econSeatsField.getText().trim());
+            int busCount = Integer.parseInt(busSeatsField.getText().trim());
 
-            if (date.isEmpty() || dep.isEmpty() || arr.isEmpty()) {
-                throw new IllegalArgumentException("Date, departure, and arrival are required.");
+            if (fDate.isEmpty()) {
+                throw new IllegalArgumentException("Please enter a flight date.");
             }
-            if (econ < 0 || bus < 0 || (econ + bus) == 0) {
-                throw new IllegalArgumentException("Enter at least 1 seat.");
+            if (dep.isEmpty() || arr.isEmpty()) {
+                throw new IllegalArgumentException("Please enter departure and arrival times.");
+            }
+            if (econCount < 0 || busCount < 0 || (econCount + busCount) <= 0) {
+                throw new IllegalArgumentException("Enter at least 1 Economy or Business seat.");
             }
 
             Flights f = new Flights(id, origin, price, dest, dep, arr);
             flights.add(f);
-            flightDates.put(id, date);
-            flightAirlines.put(id, airline);
+            flightDatesMap.put(id, fDate);
+            flightAirlineMap.put(id, chosenAirline);
             admin.addFlight(f);
 
-            // Generate Business and Economy seats for this flight
-            List<Seat> created = new ArrayList<>();
-            for (int i = 1; i <= bus; i++) {
-                created.add(new Business("F" + id + "-B" + i, true));
-            }
-            for (int i = 1; i <= econ; i++) {
-                created.add(new Economy("F" + id + "-E" + i, true));
-            }
-            flightSeats.put(id, created);
-            seats.addAll(created);
+            List<Seat> generated = generateFlightSeats(id, econCount, busCount);
+            flightSeatsMap.put(id, generated);
+            seats.addAll(generated);
 
             flightIdField.clear();
             originField.clear();
@@ -345,16 +388,29 @@ public class ProgramUI extends Application {
             econSeatsField.clear();
             busSeatsField.clear();
             refreshAll();
+        } catch (NumberFormatException ex) {
+            showError("Flight ID and seat counts must be whole numbers; Price must be a valid number.");
         } catch (Exception ex) {
             showError(ex.getMessage());
         }
     }
 
+    private List<Seat> generateFlightSeats(int flightId, int economyCount, int businessCount) {
+        List<Seat> created = new ArrayList<>();
+        for (int i = 1; i <= businessCount; i++) {
+            created.add(new Business("F" + flightId + "-B" + i, true));
+        }
+        for (int i = 1; i <= economyCount; i++) {
+            created.add(new Economy("F" + flightId + "-E" + i, true));
+        }
+        return created;
+    }
+
     private void modifyFlight() {
         try {
             int idx = mgrFlightBox.getSelectionModel().getSelectedIndex();
-            if (idx < 0) {
-                throw new IllegalStateException("Select a flight first.");
+            if (idx < 0 || idx >= flights.size()) {
+                throw new IllegalStateException("Please select a flight to update.");
             }
             String dest = modDestField.getText().trim();
             double price = Double.parseDouble(modPriceField.getText().trim());
@@ -362,6 +418,8 @@ public class ProgramUI extends Application {
             modDestField.clear();
             modPriceField.clear();
             refreshAll();
+        } catch (NumberFormatException ex) {
+            showError("Enter a valid numeric price in 'New Price'.");
         } catch (Exception ex) {
             showError(ex.getMessage());
         }
@@ -370,16 +428,15 @@ public class ProgramUI extends Application {
     private void dropFlight() {
         try {
             int idx = mgrFlightBox.getSelectionModel().getSelectedIndex();
-            if (idx < 0) {
-                throw new IllegalStateException("Select a flight first.");
+            if (idx < 0 || idx >= flights.size()) {
+                throw new IllegalStateException("Please select a flight to drop.");
             }
             Flights f = flights.remove(idx);
-            int id = f.getflightID();
-            flightDates.remove(id);
-            flightAirlines.remove(id);
-            List<Seat> removed = flightSeats.remove(id);
-            if (removed != null) {
-                seats.removeAll(removed);
+            flightDatesMap.remove(f.getflightID());
+            flightAirlineMap.remove(f.getflightID());
+            List<Seat> removedSeats = flightSeatsMap.remove(f.getflightID());
+            if (removedSeats != null) {
+                seats.removeAll(removedSeats);
             }
             admin.dropFlight(f);
             refreshAll();
@@ -392,15 +449,14 @@ public class ProgramUI extends Application {
         try {
             int bIdx = mgrBookingBox.getSelectionModel().getSelectedIndex();
             int sIdx = mgrSeatBox.getSelectionModel().getSelectedIndex();
-            if (bIdx < 0 || sIdx < 0) {
-                throw new IllegalStateException("Select a booking and a seat.");
+            if (bIdx < 0 || bIdx >= bookings.size() || sIdx < 0 || sIdx >= seats.size()) {
+                throw new IllegalStateException("Please select a booking and a seat first.");
             }
-            Booking b = bookings.get(bIdx);
             String date = modDateField.getText().trim();
             if (date.isEmpty()) {
-                date = b.getBookingDate();
+                date = bookings.get(bIdx).getBookingDate();
             }
-            admin.modifyBooking(b, date, seats.get(sIdx));
+            admin.modifyBooking(bookings.get(bIdx), date, seats.get(sIdx));
             modDateField.clear();
             refreshAll();
         } catch (Exception ex) {
@@ -411,8 +467,8 @@ public class ProgramUI extends Application {
     private void cancelBooking() {
         try {
             int bIdx = mgrBookingBox.getSelectionModel().getSelectedIndex();
-            if (bIdx < 0) {
-                throw new IllegalStateException("Select a booking first.");
+            if (bIdx < 0 || bIdx >= bookings.size()) {
+                throw new IllegalStateException("Please select a booking first.");
             }
             Booking b = bookings.get(bIdx);
             if (b.getSeat() != null) {
@@ -450,21 +506,28 @@ public class ProgramUI extends Application {
         try {
             int pIdx = userPassengerBox.getSelectionModel().getSelectedIndex();
             int fIdx = userFlightBox.getSelectionModel().getSelectedIndex();
-            if (pIdx < 0 || fIdx < 0) {
-                throw new IllegalStateException("Select a passenger and a flight first.");
+            if (pIdx < 0 || pIdx >= passengers.size()) {
+                throw new IllegalStateException("Create or select your passenger profile in Step 1 first.");
+            }
+            if (fIdx < 0 || fIdx >= flights.size()) {
+                throw new IllegalStateException("No flight selected. Ask the Manager to create a flight first.");
             }
 
-            Flights f = flights.get(fIdx);
-            List<Seat> open = getOpenSeats(f.getflightID());
+            Flights selectedFlight = flights.get(fIdx);
+            List<Seat> availableSeats = getAvailableSeatsForFlight(selectedFlight.getflightID());
             int sIdx = userSeatBox.getSelectionModel().getSelectedIndex();
-            if (open.isEmpty() || sIdx < 0) {
-                throw new IllegalStateException("No open seat selected.");
+            if (availableSeats.isEmpty() || sIdx < 0 || sIdx >= availableSeats.size()) {
+                throw new IllegalStateException("No available seats left on this flight.");
             }
 
-            // Booking checks availability and marks the seat as unavailable
-            Booking b = new Booking(flightDates.getOrDefault(f.getflightID(), ""), open.get(sIdx));
-            passengers.get(pIdx).CreateBooking(b);
-            admin.addBooking(b, passengers.get(pIdx));
+            String date = flightDatesMap.getOrDefault(selectedFlight.getflightID(), "");
+            Passengers p = passengers.get(pIdx);
+            Seat chosenSeat = availableSeats.get(sIdx);
+
+            // Booking constructor checks availability and sets chosenSeat.isAvailable = false
+            Booking b = new Booking(date, chosenSeat);
+            p.CreateBooking(b);
+            admin.addBooking(b, p);
             bookings.add(b);
             refreshAll();
         } catch (Exception ex) {
@@ -483,243 +546,314 @@ public class ProgramUI extends Application {
         }
     }
 
-    // ==================== 8. HELPERS ====================
-    private void showFlightDetails() {
+    // ==================== 8. INSPECTION & DATA HELPERS ====================
+    private void viewSelectedFlightDetails() {
         int idx = userFlightBox.getSelectionModel().getSelectedIndex();
-        if (idx < 0) {
+        if (idx < 0 || idx >= flights.size()) {
+            showInfo("Flight Details", "Select a flight first.");
             return;
         }
         Flights f = flights.get(idx);
         int id = f.getflightID();
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("Flight Details");
-        alert.setHeaderText(null);
-        alert.setContentText("Flight #" + id + " (" + getAirlineLabel(id) + ")"
+        showInfo("Selected Flight", "Flight #" + id + " (" + getAirlineLabel(id) + ")"
                 + "\nDestination: " + f.getDestination()
-                + "\nDate: " + flightDates.getOrDefault(id, "-"));
-        alert.showAndWait();
+                + "\nDate: " + flightDatesMap.getOrDefault(id, "-"));
     }
 
-    private void syncFlightDate() {
-        int idx = userFlightBox.getSelectionModel().getSelectedIndex();
-        if (idx >= 0) {
-            bookDateField.setText(flightDates.getOrDefault(flights.get(idx).getflightID(), ""));
+    private void syncBookingDateWithSelectedFlight() {
+        int fIdx = userFlightBox.getSelectionModel().getSelectedIndex();
+        if (fIdx >= 0 && fIdx < flights.size()) {
+            bookDateField.setText(flightDatesMap.getOrDefault(flights.get(fIdx).getflightID(), ""));
         } else {
             bookDateField.clear();
         }
     }
 
-    private List<Seat> getOpenSeats(int flightId) {
-        List<Seat> open = new ArrayList<>();
-        for (Seat s : flightSeats.getOrDefault(flightId, List.of())) {
+    private List<Seat> getAvailableSeatsForFlight(int flightId) {
+        List<Seat> free = new ArrayList<>();
+        for (Seat s : flightSeatsMap.getOrDefault(flightId, List.of())) {
             if (s.getisAvailable()) {
-                open.add(s);
+                free.add(s);
             }
         }
-        return open;
+        return free;
     }
 
-    private int countSeats(int flightId, Class<? extends Seat> type) {
+    private int countSeatsByType(int flightId, Class<? extends Seat> seatClass) {
         int count = 0;
-        for (Seat s : flightSeats.getOrDefault(flightId, List.of())) {
-            if (type.isInstance(s)) {
+        for (Seat s : flightSeatsMap.getOrDefault(flightId, List.of())) {
+            if (seatClass.isInstance(s)) {
                 count++;
             }
         }
         return count;
     }
 
-    private int countFlights(Airline target) {
+    private int countFlightsForAirline(Airline target) {
         int count = 0;
-        for (Airline a : flightAirlines.values()) {
-            if (a == target) {
+        for (Airline assigned : flightAirlineMap.values()) {
+            if (assigned == target) {
                 count++;
             }
         }
         return count;
     }
 
-    private String getAirlineLabel(int flightId) {
-        Airline a = flightAirlines.get(flightId);
+    private String formatAirline(Airline a, int id) {
         if (a == null) {
             return "Unassigned";
         }
-        int id = airlines.indexOf(a) + 1;
-        String name = airlineNames.getOrDefault(a, "Airline #" + id);
+        String name = a.getName();
+        if (name == null || name.isBlank() || name.contains("@")) {
+            return "ID: " + id + " | Airline #" + id;
+        }
         return "ID: " + id + " | " + name;
     }
 
-    // ==================== 9. REFRESH LISTS & DROPDOWNS ====================
+    private String getAirlineLabel(int flightId) {
+        Airline a = flightAirlineMap.get(flightId);
+        int id = airlines.indexOf(a) + 1;
+        return formatAirline(a, id > 0 ? id : 0);
+    }
+
+    // ==================== 9. VIEW REFRESH & SELECTION SYNC ====================
     private void refreshAll() {
-        int selAir = mgrAirlineBox.getSelectionModel().getSelectedIndex();
-        int selFlt = mgrFlightBox.getSelectionModel().getSelectedIndex();
-        int selBkg = mgrBookingBox.getSelectionModel().getSelectedIndex();
-        int selSeat = mgrSeatBox.getSelectionModel().getSelectedIndex();
-        int selPass = userPassengerBox.getSelectionModel().getSelectedIndex();
-        int selUFlt = userFlightBox.getSelectionModel().getSelectedIndex();
+        int selAirline = mgrAirlineBox.getSelectionModel().getSelectedIndex();
+        int selFlight = mgrFlightBox.getSelectionModel().getSelectedIndex();
+        int selBooking = mgrBookingBox.getSelectionModel().getSelectedIndex();
+        int selMgrSeat = mgrSeatBox.getSelectionModel().getSelectedIndex();
+        int selUserPass = userPassengerBox.getSelectionModel().getSelectedIndex();
+        int selUserFlight = userFlightBox.getSelectionModel().getSelectedIndex();
 
         mgrAirlineBox.getItems().clear();
         for (int i = 0; i < airlines.size(); i++) {
             Airline a = airlines.get(i);
-            String name = airlineNames.getOrDefault(a, "Airline #" + (i + 1));
-            mgrAirlineBox.getItems().add("ID: " + (i + 1) + " | " + name + " (" + countFlights(a) + " flights)");
+            mgrAirlineBox.getItems().add(formatAirline(a, i + 1) + " (" + countFlightsForAirline(a) + " flights)");
         }
-        keepIndex(mgrAirlineBox, selAir);
+        restoreSelection(mgrAirlineBox, selAirline);
 
         mgrFlightBox.getItems().clear();
         userFlightBox.getItems().clear();
         for (Flights f : flights) {
             int id = f.getflightID();
-            String line = "#" + id + " (" + getAirlineLabel(id) + ") -> " + f.getDestination()
-                    + " | Date: " + flightDates.getOrDefault(id, "-")
-                    + " | Econ: " + countSeats(id, Economy.class)
-                    + ", Bus: " + countSeats(id, Business.class);
-            mgrFlightBox.getItems().add(line);
-            userFlightBox.getItems().add(line);
+            int econTotal = countSeatsByType(id, Economy.class);
+            int busTotal = countSeatsByType(id, Business.class);
+            String fDate = flightDatesMap.getOrDefault(id, "-");
+            String item = "#" + id + " (" + getAirlineLabel(id) + ") -> " + f.getDestination()
+                    + " | Date: " + fDate + " | Econ: " + econTotal + ", Bus: " + busTotal;
+            mgrFlightBox.getItems().add(item);
+            userFlightBox.getItems().add(item);
         }
-        keepIndex(mgrFlightBox, selFlt);
-        keepIndex(userFlightBox, selUFlt);
+        restoreSelection(mgrFlightBox, selFlight);
+        restoreSelection(userFlightBox, selUserFlight);
 
         mgrBookingBox.getItems().clear();
         for (int i = 0; i < bookings.size(); i++) {
             Booking b = bookings.get(i);
             mgrBookingBox.getItems().add("Booking #" + (i + 1) + " | Date: " + b.getBookingDate() + " | Active: " + b.isStatus());
         }
-        keepIndex(mgrBookingBox, selBkg);
+        restoreSelection(mgrBookingBox, selBooking);
 
         mgrSeatBox.getItems().clear();
         for (Seat s : seats) {
             mgrSeatBox.getItems().add(s.seatNumber + " (" + (s.getisAvailable() ? "Free" : "Reserved") + ")");
         }
-        keepIndex(mgrSeatBox, selSeat);
+        restoreSelection(mgrSeatBox, selMgrSeat);
 
         userPassengerBox.getItems().clear();
         for (Passengers p : passengers) {
             userPassengerBox.getItems().add(p.getName() + " [ID: " + p.getUserID() + "]");
         }
-        keepIndex(userPassengerBox, selPass);
+        restoreSelection(userPassengerBox, selUserPass);
 
-        syncFlightDate();
-        refreshSeatBox();
-        refreshManagerLists();
-        refreshPassengerLists();
+        syncBookingDateWithSelectedFlight();
+        refreshUserSeatBox();
+        refreshManagerOverview();
+        refreshUserScreen();
     }
 
-    private void refreshSeatBox() {
-        int sel = userSeatBox.getSelectionModel().getSelectedIndex();
+    private void refreshUserSeatBox() {
+        int selUserSeat = userSeatBox.getSelectionModel().getSelectedIndex();
         userSeatBox.getItems().clear();
-        int idx = userFlightBox.getSelectionModel().getSelectedIndex();
-        if (idx >= 0) {
-            for (Seat s : getOpenSeats(flights.get(idx).getflightID())) {
-                userSeatBox.getItems().add(s.seatNumber + " - " + s.getClass().getSimpleName());
+        int fIdx = userFlightBox.getSelectionModel().getSelectedIndex();
+        if (fIdx >= 0 && fIdx < flights.size()) {
+            for (Seat s : getAvailableSeatsForFlight(flights.get(fIdx).getflightID())) {
+                userSeatBox.getItems().add(s.seatNumber + " — " + s.getClass().getSimpleName());
             }
         }
-        keepIndex(userSeatBox, sel);
+        restoreSelection(userSeatBox, selUserSeat);
     }
 
-    private void refreshManagerLists() {
+    private void refreshManagerOverview() {
         mgrStatsLabel.setText("Airlines: " + airlines.size()
-                + " | Flights: " + flights.size()
-                + " | Passengers: " + passengers.size()
-                + " | Bookings: " + bookings.size());
+                + "   |   Flights: " + flights.size()
+                + "   |   Passengers: " + passengers.size()
+                + "   |   Bookings: " + bookings.size());
 
         mgrAirlinesList.getItems().clear();
         for (int i = 0; i < airlines.size(); i++) {
             Airline a = airlines.get(i);
-            String name = airlineNames.getOrDefault(a, "Airline #" + (i + 1));
-            mgrAirlinesList.getItems().add("ID: " + (i + 1) + " | " + name + " | Flights: " + countFlights(a));
+            mgrAirlinesList.getItems().add(formatAirline(a, i + 1) + "  •  Flights: " + countFlightsForAirline(a));
         }
 
         mgrFlightsList.getItems().clear();
         for (Flights f : flights) {
             int id = f.getflightID();
             mgrFlightsList.getItems().add("Flight #" + id
-                    + " | $" + f.getPrice()
-                    + " | " + getAirlineLabel(id)
-                    + " | To: " + f.getDestination()
-                    + " | Date: " + flightDates.getOrDefault(id, "-")
-                    + " | Econ: " + countSeats(id, Economy.class)
-                    + " / Bus: " + countSeats(id, Business.class)
-                    + " | Open: " + getOpenSeats(id).size());
+                    + "  •  $" + f.getPrice()
+                    + "  •  " + getAirlineLabel(id)
+                    + "  •  To: " + f.getDestination()
+                    + "  •  Date: " + flightDatesMap.getOrDefault(id, "-")
+                    + "  •  Econ: " + countSeatsByType(id, Economy.class)
+                    + " / Bus: " + countSeatsByType(id, Business.class)
+                    + "  •  Open: " + getAvailableSeatsForFlight(id).size());
         }
 
         mgrBookingsList.getItems().clear();
         for (int i = 0; i < bookings.size(); i++) {
             Booking b = bookings.get(i);
-            mgrBookingsList.getItems().add(formatBooking(i, b));
+            mgrBookingsList.getItems().add("Booking #" + (i + 1)
+                    + "  •  Date: " + b.getBookingDate()
+                    + "  •  Seat: " + (b.getSeat() != null ? b.getSeat().seatNumber : "-")
+                    + "  •  " + (b.isStatus() ? "ACTIVE" : "CANCELLED"));
         }
     }
 
-    private void refreshPassengerLists() {
+    private void refreshUserScreen() {
         int pIdx = userPassengerBox.getSelectionModel().getSelectedIndex();
-        if (pIdx >= 0) {
+        if (pIdx >= 0 && pIdx < passengers.size()) {
             Passengers p = passengers.get(pIdx);
-            userProfileLabel.setText("Active Passenger: " + p.getName() + " | ID: " + p.getUserID() + " | Passport: " + p.getPassportID());
+            userProfileCardLabel.setText("Active Passenger: " + p.getName()
+                    + "  |  ID: " + p.getUserID()
+                    + "  |  Passport: " + p.getPassportID());
         } else {
-            userProfileLabel.setText("No passenger selected.");
+            userProfileCardLabel.setText("No passenger selected — create a profile in Step 1.");
         }
 
         userFlightsList.getItems().clear();
         for (Flights f : flights) {
             int id = f.getflightID();
             userFlightsList.getItems().add("Flight #" + id
-                    + " | $" + f.getPrice()
-                    + " | " + getAirlineLabel(id)
-                    + " | To: " + f.getDestination()
-                    + " | Date: " + flightDates.getOrDefault(id, "-")
-                    + " | Econ: " + countSeats(id, Economy.class)
-                    + " / Bus: " + countSeats(id, Business.class));
+                    + "  •  $" + f.getPrice()
+                    + "  •  " + getAirlineLabel(id)
+                    + "  •  To: " + f.getDestination()
+                    + "  •  Date: " + flightDatesMap.getOrDefault(id, "-")
+                    + "  •  Econ: " + countSeatsByType(id, Economy.class)
+                    + " / Bus: " + countSeatsByType(id, Business.class));
         }
 
         userSeatsList.getItems().clear();
         int fIdx = userFlightBox.getSelectionModel().getSelectedIndex();
-        if (fIdx >= 0) {
-            for (Seat s : getOpenSeats(flights.get(fIdx).getflightID())) {
-                userSeatsList.getItems().add("Seat " + s.seatNumber + " | " + s.getClass().getSimpleName() + " (OPEN)");
+        if (fIdx >= 0 && fIdx < flights.size()) {
+            for (Seat s : getAvailableSeatsForFlight(flights.get(fIdx).getflightID())) {
+                userSeatsList.getItems().add("Seat " + s.seatNumber + "  •  " + s.getClass().getSimpleName() + " (OPEN)");
             }
         }
 
         userBookingsList.getItems().clear();
         for (int i = 0; i < bookings.size(); i++) {
-            userBookingsList.getItems().add(formatBooking(i, bookings.get(i)));
+            Booking b = bookings.get(i);
+            userBookingsList.getItems().add("Booking #" + (i + 1)
+                    + "  •  Date: " + b.getBookingDate()
+                    + "  •  Seat: " + (b.getSeat() != null ? b.getSeat().seatNumber : "-")
+                    + "  •  " + (b.isStatus() ? "ACTIVE" : "CANCELLED"));
         }
     }
 
-    private String formatBooking(int i, Booking b) {
-        String seatNum = (b.getSeat() != null) ? b.getSeat().seatNumber : "-";
-        return "Booking #" + (i + 1) + " | Date: " + b.getBookingDate() + " | Seat: " + seatNum + " | " + (b.isStatus() ? "ACTIVE" : "CANCELLED");
-    }
-
-    private void keepIndex(ComboBox<String> box, int index) {
+    private void restoreSelection(ComboBox<String> box, int prevIndex) {
         if (box.getItems().isEmpty()) {
             return;
         }
-        if (index >= 0 && index < box.getItems().size()) {
-            box.getSelectionModel().select(index);
+        if (prevIndex >= 0 && prevIndex < box.getItems().size()) {
+            box.getSelectionModel().select(prevIndex);
         } else {
             box.getSelectionModel().selectFirst();
         }
     }
 
-    // ==================== 10. SIMPLE LAYOUT & ERROR HELPERS ====================
-    private VBox makeBox(String title, javafx.scene.Node content) {
-        VBox box = new VBox(8, new Label(title), content);
-        box.setPadding(new Insets(10));
-        return box;
+    // ==================== 10. UI STYLING & ALERTS ====================
+    private VBox headerBlock(String titleText, String subText) {
+        Label header = new Label(titleText);
+        header.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
+        Label subHeader = new Label(subText);
+        VBox topBar = new VBox(3, header, subHeader);
+        topBar.setPadding(new Insets(0, 0, 10, 0));
+        return topBar;
     }
 
-    private GridPane makeGrid() {
+    private VBox createCard(String title, Node content) {
+        Label cardTitle = new Label(title);
+        cardTitle.setStyle("-fx-font-weight: bold;");
+
+        VBox card = new VBox(8, cardTitle, content);
+        card.setPadding(new Insets(10));
+        card.setStyle("-fx-border-color: #bfbfbf;");
+        return card;
+    }
+
+    private GridPane twoColumnGrid() {
         GridPane grid = new GridPane();
-        grid.setHgap(8);
-        grid.setVgap(8);
+        grid.setHgap(12);
+        grid.setVgap(10);
+        grid.setAlignment(Pos.CENTER_LEFT);
+
+        ColumnConstraints col1 = new ColumnConstraints();
+        col1.setMinWidth(145);
+        col1.setPrefWidth(145);
+
+        ColumnConstraints col2 = new ColumnConstraints();
+        col2.setHgrow(Priority.ALWAYS);
+        col2.setFillWidth(true);
+
+        grid.getColumnConstraints().addAll(col1, col2);
         return grid;
+    }
+
+    private Label fieldLabel(String text) {
+        return new Label(text);
+    }
+
+    private TextField styledField(String prompt) {
+        TextField tf = new TextField();
+        tf.setMaxWidth(Double.MAX_VALUE);
+        return tf;
+    }
+
+    private TextField lockedField(String prompt) {
+        TextField tf = new TextField();
+        tf.setEditable(false);
+        tf.setFocusTraversable(false);
+        tf.setMaxWidth(Double.MAX_VALUE);
+        return tf;
+    }
+
+    private Button primaryButton(String text) {
+        Button btn = new Button(text);
+        btn.setMaxWidth(Double.MAX_VALUE);
+        return btn;
+    }
+
+    private Button secondaryButton(String text) {
+        return new Button(text);
+    }
+
+    private Button dangerButton(String text) {
+        return new Button(text);
+    }
+
+    private void showInfo(String title, String msg) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(msg);
+        alert.showAndWait();
     }
 
     private void showError(String msg) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setTitle("Error");
+        alert.setTitle("Notice");
         alert.setHeaderText(null);
-        alert.setContentText((msg == null || msg.isBlank()) ? "Invalid input." : msg);
+        alert.setContentText(msg != null && !msg.isEmpty() ? msg : "Please check your inputs and try again.");
         alert.showAndWait();
     }
 
